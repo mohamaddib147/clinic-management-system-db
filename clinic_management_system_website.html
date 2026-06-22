@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Hospital Management Database Presentation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Premium Clinical Color Palette & Variables */
+:root {
+  --bg-gradient: radial-gradient(circle at top right, #ffffff 0%, #f0f4f8 100%);
+  --navy: #0f172a;
+  --teal: #0d9488;
+  --teal-light: rgba(13, 148, 136, 0.1);
+  --blue: #3b82f6;
+  --blue-light: rgba(59, 130, 246, 0.1);
+  --gold: #d97706;
+  --gold-light: rgba(217, 119, 6, 0.1);
+  --ink: #334155;
+  --muted: #64748b;
+  --card: rgba(255, 255, 255, 0.9);
+  --line: rgba(226, 232, 240, 0.8);
+  --shadow-soft: 0 10px 40px -10px rgba(15, 23, 42, 0.08);
+  --shadow-hover: 0 20px 40px -10px rgba(15, 23, 42, 0.12);
+  --radius: 20px;
+}
+
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; height: 100%;
+  font-family: 'Inter', Arial, sans-serif;
+  background: var(--bg-gradient);
+  color: var(--ink);
+  overflow: hidden;
+}
+
+/* Slide Mechanics */
+.deck { width: 100vw; height: 100vh; position: relative; }
+.slide {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  padding: 32px; opacity: 0; pointer-events: none;
+  transition: opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.slide.active { opacity: 1; pointer-events: auto; }
+
+.inner { width: min(1200px, 100%); position: relative; z-index: 2; }
+
+/* Subtle Grid Background */
+.gridbg {
+  position: absolute; inset: 0;
+  background-image: radial-gradient(rgba(15, 23, 42, 0.05) 1px, transparent 1px);
+  background-size: 32px 32px; pointer-events: none;
+}
+
+/* Staggered Animations for Active Slide Elements */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.slide.active .inner > * {
+  animation: fadeUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  opacity: 0;
+}
+.slide.active .inner > *:nth-child(1) { animation-delay: 0.1s; }
+.slide.active .inner > *:nth-child(2) { animation-delay: 0.2s; }
+.slide.active .inner > *:nth-child(3) { animation-delay: 0.3s; }
+.slide.active .inner > *:nth-child(4) { animation-delay: 0.4s; }
+
+/* Navigation & Controls (Glassmorphism) */
+.nav {
+  position: fixed; bottom: 32px; left: 50%; transform: translateX(-50%);
+  display: flex; gap: 16px; align-items: center;
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 999px; padding: 10px 24px;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.06); z-index: 30;
+}
+.btn {
+  width: 40px; height: 40px; border: 0; border-radius: 50%;
+  background: var(--navy); color: #fff; font-size: 18px;
+  cursor: pointer; transition: 0.2s;
+}
+.btn:hover { background: var(--teal); transform: scale(1.05); }
+.dots { display: flex; gap: 8px; }
+.dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: #cbd5e1; cursor: pointer; transition: 0.3s;
+}
+.dot:hover { background: #94a3b8; }
+.dot.active { background: var(--teal); transform: scale(1.3); }
+.counter { font-size: 13px; font-weight: 600; color: var(--muted); min-width: 52px; text-align: center; }
+
+/* Typography */
+.eyebrow {
+  display: inline-flex; padding: 6px 14px; border-radius: 999px;
+  background: var(--teal-light); color: var(--teal);
+  font-weight: 700; font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase;
+}
+.title {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(38px, 4vw, 64px); font-weight: 700;
+  letter-spacing: -0.02em; line-height: 1.1; margin: 16px 0 12px; color: var(--navy);
+}
+.sub { font-size: 20px; color: var(--muted); max-width: 800px; line-height: 1.6; }
+.sectiontitle {
+  font-family: 'Space Grotesk', sans-serif; font-weight: 700;
+  font-size: 38px; letter-spacing: -0.01em; margin: 12px 0 24px; color: var(--navy);
+}
+
+/* Layouts & Cards */
+.hero { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 24px; align-items: start; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+
+.card {
+  background: var(--card);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-soft);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.card:hover { transform: translateY(-4px); box-shadow: var(--shadow-hover); }
+.cardpad { padding: 28px; }
+
+.box { padding: 20px; border-radius: 16px; background: #f8fafc; border: 1px solid var(--line); }
+.mini { font-size: 15px; color: var(--muted); line-height: 1.6; }
+
+/* Badges */
+.tag { display: inline-block; padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; }
+.blue { background: var(--blue-light); color: var(--blue); }
+.teal { background: var(--teal-light); color: var(--teal); }
+.gold { background: var(--gold-light); color: var(--gold); }
+
+/* Mac-Style Code Blocks */
+.code {
+  font-family: 'Courier New', monospace;
+  background: #0f172a; color: #e2e8f0;
+  border-radius: 16px; padding: 40px 20px 20px;
+  overflow: auto; white-space: pre-wrap; font-size: 14px; line-height: 1.5;
+  position: relative; border: 1px solid rgba(255,255,255,0.1);
+  box-shadow: inset 0 2px 10px rgba(0,0,0,0.2);
+}
+/* Fake Mac Buttons inside Code blocks */
+.code::before {
+  content: ''; position: absolute;
+  top: 14px; left: 16px; width: 12px; height: 12px;
+  border-radius: 50%; background: #ff5f56;
+  box-shadow: 20px 0 0 #ffbd2e, 40px 0 0 #27c93f;
+}
+
+.note {
+  margin-top: 16px; padding: 14px 18px; border-radius: 12px;
+  background: rgba(15, 23, 42, 0.03); color: var(--muted);
+  font-size: 14px; line-height: 1.6; border-left: 4px solid var(--teal);
+}
+svg text { font-family: 'Inter', Arial, sans-serif; }
+</style>
+</head>
+<body>
+<div class="deck">
+
+  <section class="slide active">
+    <div class="gridbg"></div>
+    <div class="inner">
+      <div style="text-align:center">
+        <div style="font-size:64px; filter: drop-shadow(0 10px 20px rgba(0,0,0,0.1));">🏥</div>
+        <div class="eyebrow">Clinic Management System Project</div>
+        <div class="title">Clinic Management System (CMS)</div>
+        <div class="sub" style="margin:0 auto">A professional presentation website for the clinic ERD shown in your reference image. It covers the patient flow from registration to appointments, medical records, and billing.</div>
+        
+        <div style="margin-top: 32px; display: flex; gap: 16px; justify-content: center; align-items: center;">
+          <div style="background: white; border: 1px solid var(--line); box-shadow: var(--shadow-soft); padding: 10px 20px; border-radius: 999px; font-size: 16px; font-weight: 600; color: var(--navy); display: flex; align-items: center; gap: 8px;">
+            <span style="font-size: 18px;">👨‍💻</span> Mohamad Dib
+          </div>
+          <div style="background: white; border: 1px solid var(--line); box-shadow: var(--shadow-soft); padding: 10px 20px; border-radius: 999px; font-size: 16px; font-weight: 600; color: var(--navy); display: flex; align-items: center; gap: 8px;">
+            <span style="font-size: 18px;">👩‍💻</span> Nada Alahmad
+          </div>
+        </div>
+
+      </div>
+      <div class="grid2" style="margin-top:40px">
+        <div class="card cardpad">
+          <div class="tag teal">Project goal</div>
+          <p class="mini" style="margin-top: 12px;">Design a relational database for a clinic system that stores patients, doctors, departments, appointments, medical records, and billing. The goal is to support the complete clinic workflow with clean relationships and SQL operations.</p>
+        </div>
+        <div class="card cardpad">
+          <div class="tag blue">Course fit</div>
+          <p class="mini" style="margin-top: 12px;">The website keeps the assignment format intact while making the language and visuals more professional, clearer, and easier to present in class.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="gridbg"></div>
+    <div class="inner">
+      <div class="eyebrow">Overview</div>
+      <div class="sectiontitle">System Overview</div>
+      <div class="hero">
+        <div class="card cardpad">
+          <p class="mini" style="font-size:16px;color:var(--ink)">This project is a clinic management system. It stores information needed to handle patients, doctor assignments, appointments, medical records, and billing in one organized relational structure.</p>
+          <div class="grid2" style="margin-top:24px">
+            <div class="box"><strong>Patients</strong><div class="mini">Basic identity and contact data.</div></div>
+            <div class="box"><strong>Doctors</strong><div class="mini">Specialty, department, and contact data.</div></div>
+            <div class="box"><strong>Appointments</strong><div class="mini">Visit date, status, and doctor linkage.</div></div>
+            <div class="box"><strong>Billing</strong><div class="mini">Payment totals, status, and dates.</div></div>
+          </div>
+        </div>
+        <div class="card cardpad">
+          <div class="tag gold">Main features</div>
+          <ul class="mini" style="margin-top:16px;padding-left:18px; display: flex; flex-direction: column; gap: 8px;">
+            <li>Patient registration and profile tracking.</li>
+            <li>Department and doctor management.</li>
+            <li>Appointment scheduling and status tracking.</li>
+            <li>Medical record storage for diagnosis and treatment.</li>
+            <li>Billing records linked to appointments and patients.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="gridbg"></div>
+    <div class="inner">
+      <div class="eyebrow">Database idea</div>
+      <div class="sectiontitle">What the database stores</div>
+      <div class="grid3">
+        <div class="card cardpad"><div style="font-size:32px; margin-bottom: 8px;">👤</div><strong>Patients</strong><div class="mini" style="margin-top:4px;">Name, DOB, gender, phone, email, created date.</div></div>
+        <div class="card cardpad"><div style="font-size:32px; margin-bottom: 8px;">🩺</div><strong>Doctors</strong><div class="mini" style="margin-top:4px;">Name, specialty, department, contact details.</div></div>
+        <div class="card cardpad"><div style="font-size:32px; margin-bottom: 8px;">🏥</div><strong>Departments</strong><div class="mini" style="margin-top:4px;">Department name, location, head doctor.</div></div>
+        <div class="card cardpad"><div style="font-size:32px; margin-bottom: 8px;">📅</div><strong>Appointments</strong><div class="mini" style="margin-top:4px;">Patient, doctor, date, status, notes.</div></div>
+        <div class="card cardpad"><div style="font-size:32px; margin-bottom: 8px;">🧾</div><strong>Medical Records</strong><div class="mini" style="margin-top:4px;">Diagnosis, treatment, prescription, follow-up.</div></div>
+        <div class="card cardpad"><div style="font-size:32px; margin-bottom: 8px;">💳</div><strong>Billing</strong><div class="mini" style="margin-top:4px;">Total amount, paid amount, payment status, bill date.</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="gridbg"></div>
+    <div class="inner">
+      <div class="eyebrow">ERD</div>
+      <div class="sectiontitle">Entity Relationship Diagram</div>
+      <div class="card cardpad" style="text-align: center; padding: 40px;">
+        <img src="db\image.png" alt="Clinic ERD Diagram" style="max-width: 100%; height: auto; border-radius: 12px; display: block; margin: 0 auto; box-shadow: 0 4px 20px rgba(0,0,0,0.05);" />
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="gridbg"></div>
+    <div class="inner">
+      <div class="eyebrow">Design</div>
+      <div class="sectiontitle">Database Design Explanation</div>
+      <div class="grid2">
+        <div class="card cardpad">
+          <strong style="color:var(--navy); font-size: 18px;">Why these tables?</strong>
+          <ul class="mini" style="margin-top:16px;padding-left:18px; display: flex; flex-direction: column; gap: 8px;">
+            <li>Each table represents one real-world clinic entity.</li>
+            <li>Patients and doctors are separated for clean profiles.</li>
+            <li>Appointments connect patients with doctors.</li>
+            <li>Medical records store diagnosis and treatment per appointment.</li>
+            <li>Billing is separated to keep payment data independent.</li>
+          </ul>
+        </div>
+        <div class="card cardpad">
+          <strong style="color:var(--teal); font-size: 18px;">Relationship logic</strong>
+          <ul class="mini" style="margin-top:16px;padding-left:18px; display: flex; flex-direction: column; gap: 8px;">
+            <li>Patients <strong>1:M</strong> Appointments</li>
+            <li>Doctors <strong>1:M</strong> Appointments</li>
+            <li>Doctors <strong>1:M</strong> Departments (head doctor)</li>
+            <li>Appointments <strong>1:1</strong> or <strong>1:M</strong> Medical Records depending on policy</li>
+            <li>Appointments <strong>1:M</strong> Billing if multiple bills are allowed</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="gridbg"></div>
+    <div class="inner">
+      <div class="eyebrow">SQL</div>
+      <div class="sectiontitle">Key SQL Schema</div>
+      <div class="grid2">
+        <div>
+          <div class="tag teal" style="margin-bottom: 12px;">appointments</div>
+          <div class="code">CREATE TABLE appointments (
+  appointment_id INT PRIMARY KEY AUTO_INCREMENT,
+  patient_id INT NOT NULL,
+  doctor_id INT NOT NULL,
+  appointment_date DATETIME NOT NULL,
+  status VARCHAR(20) DEFAULT 'scheduled',
+  notes TEXT,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP(),
+  FOREIGN KEY (patient_id) REFERENCES patients(patient_id),
+  FOREIGN KEY (doctor_id) REFERENCES doctors(doctor_id)
+);</div>
+        </div>
+        <div>
+          <div class="tag blue" style="margin-bottom: 12px;">medical_records</div>
+          <div class="code">CREATE TABLE medical_records (
+  record_id INT PRIMARY KEY AUTO_INCREMENT,
+  appointment_id INT NOT NULL,
+  diagnosis TEXT,
+  treatment TEXT,
+  prescription VARCHAR(255),
+  follow_up_date DATE,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP(),
+  FOREIGN KEY (appointment_id) REFERENCES appointments(appointment_id)
+);</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="gridbg"></div>
+    <div class="inner">
+      <div class="eyebrow">Data</div>
+      <div class="sectiontitle">Sample Data Insertion</div>
+      <div class="card cardpad" style="background: transparent; border: 0; box-shadow: none; padding: 0;">
+        <div class="code" style="font-size: 15px; padding: 48px 24px 24px;">INSERT INTO patients (first_name, last_name, date_of_birth, gender, phone, email)
+VALUES ('Sara', 'Ali', '1998-04-12', 'Female', '70123456', 'sara@example.com');
+
+INSERT INTO doctors (first_name, last_name, specialty, department_id, phone, email)
+VALUES ('Omar', 'Hassan', 'Cardiology', 1, '71111222', 'omar@example.com');
+
+INSERT INTO appointments (patient_id, doctor_id, appointment_date, status, notes)
+VALUES (1, 1, '2026-06-25 10:00:00', 'scheduled', 'First consultation');</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="gridbg"></div>
+    <div class="inner">
+      <div class="eyebrow">CRUD</div>
+      <div class="sectiontitle">CRUD Operations</div>
+      <div class="grid2">
+        <div class="card cardpad">
+          <div class="tag teal">SELECT</div>
+          <div class="code" style="margin:12px 0 20px;">SELECT p.first_name, p.last_name, a.appointment_date
+FROM patients p
+JOIN appointments a ON p.patient_id = a.patient_id;</div>
+          <div class="tag blue">INSERT</div>
+          <div class="code" style="margin-top:12px">INSERT INTO departments (name, location, head_doctor_id)
+VALUES ('Radiology', 'Building A', 2);</div>
+        </div>
+        <div class="card cardpad">
+          <div class="tag gold">UPDATE</div>
+          <div class="code" style="margin:12px 0 20px;">UPDATE appointments
+SET status = 'completed'
+WHERE appointment_id = 1;</div>
+          <div class="tag blue">DELETE</div>
+          <div class="code" style="margin-top:12px">DELETE FROM billing
+WHERE bill_id = 5;</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="gridbg"></div>
+    <div class="inner">
+      <div class="eyebrow">Joins</div>
+      <div class="sectiontitle">JOIN Operations</div>
+      <div class="grid2">
+        <div class="card cardpad">
+          <div class="tag teal">INNER JOIN — patients + doctors</div>
+          <div class="code" style="margin-top:12px">SELECT p.first_name AS patient_first,
+       p.last_name AS patient_last,
+       d.first_name AS doctor_first,
+       d.last_name AS doctor_last,
+       a.appointment_date,
+       a.status
+FROM appointments a
+INNER JOIN patients p ON a.patient_id = p.patient_id
+INNER JOIN doctors d ON a.doctor_id = d.doctor_id;</div>
+          <div class="note">Returns only appointments that have a matching patient AND a matching doctor. Aliases keep the columns unambiguous.</div>
+        </div>
+        <div class="card cardpad">
+          <div class="tag blue">LEFT JOIN — keep all patients</div>
+          <div class="code" style="margin-top:12px">SELECT p.first_name AS patient_first,
+       p.last_name AS patient_last,
+       a.appointment_date,
+       a.status
+FROM patients p
+LEFT JOIN appointments a
+  ON p.patient_id = a.patient_id;</div>
+          <div class="note">Returns every patient, even ones with no appointment yet. Date and status simply appear as <code>NULL</code> when there is no matching appointment.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="gridbg"></div>
+    <div class="inner">
+      <div class="eyebrow">Pagination</div>
+      <div class="sectiontitle">Pagination Example</div>
+      <div class="grid2">
+        <div class="card cardpad" style="background: transparent; border: 0; box-shadow: none; padding: 0;">
+          <div class="code">SELECT appointment_id, patient_id, doctor_id, appointment_date
+FROM appointments
+ORDER BY appointment_date DESC
+LIMIT 10 OFFSET 10;</div>
+          <div class="note" style="background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--blue); margin-top: 16px;">Useful for listing many appointments page by page in the admin dashboard.</div>
+        </div>
+        <div class="card cardpad">
+          <div class="tag teal">Why it matters</div>
+          <p class="mini" style="margin-top:16px; font-size: 16px;">Pagination keeps the website fast, reduces load on the database, and makes records easier to browse for clinic staff. Instead of loading 5,000 appointments at once, we load them 10 at a time.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="gridbg"></div>
+    <div class="inner">
+      <div class="eyebrow">Insights</div>
+      <div class="sectiontitle">Advanced Queries</div>
+      <div class="grid2">
+        <div class="card cardpad">
+          <div class="tag gold">Total billing</div>
+          <div class="code" style="margin:12px 0 20px;">SELECT SUM(total_amount) AS total_revenue
+FROM billing
+WHERE payment_status = 'paid';</div>
+          <div class="tag teal">Appointments per doctor</div>
+          <div class="code" style="margin-top:12px">SELECT doctor_id, COUNT(*) AS total_appointments
+FROM appointments
+GROUP BY doctor_id;</div>
+        </div>
+        <div class="card cardpad">
+          <div class="tag blue">Average bill</div>
+          <div class="code" style="margin:12px 0 20px;">SELECT AVG(total_amount) AS avg_bill
+FROM billing;</div>
+          <div class="tag gold">Top doctors</div>
+          <div class="code" style="margin-top:12px">SELECT doctor_id, COUNT(*) AS visits
+FROM appointments
+GROUP BY doctor_id
+ORDER BY visits DESC
+LIMIT 5;</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <div class="gridbg"></div>
+    <div class="inner">
+      <div class="eyebrow">Conclusion</div>
+      <div class="sectiontitle">What we learned</div>
+      <div class="grid3">
+        <div class="card cardpad">
+          <div style="font-size: 32px; margin-bottom: 12px;">📐</div>
+          <strong>Database design</strong>
+          <div class="mini" style="margin-top: 8px;">How to model a complex clinic workflow with normalized tables to prevent data duplication.</div>
+        </div>
+        <div class="card cardpad">
+          <div style="font-size: 32px; margin-bottom: 12px;">💻</div>
+          <strong>SQL operations</strong>
+          <div class="mini" style="margin-top: 8px;">How to effectively use CREATE, INSERT, SELECT, JOIN, UPDATE, and DELETE across multiple tables.</div>
+        </div>
+        <div class="card cardpad">
+          <div style="font-size: 32px; margin-bottom: 12px;">🧩</div>
+          <strong>Challenges</strong>
+          <div class="mini" style="margin-top: 8px;">Keeping foreign key relationships clear and deciding where to properly separate billing from medical records.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<div class="nav">
+  <button class="btn" id="prev">←</button>
+  <div class="dots" id="dots"></div>
+  <button class="btn" id="next">→</button>
+  <div class="counter" id="counter">1 / 12</div>
+</div>
+
+<script>
+const slides = [...document.querySelectorAll('.slide')];
+let i = 0;
+const dots = document.getElementById('dots');
+
+slides.forEach((_, n) => {
+  const d = document.createElement('div');
+  d.className = 'dot' + (n === 0 ? ' active' : '');
+  d.onclick = () => go(n);
+  dots.appendChild(d);
+});
+
+function go(n) {
+  if(n < 0 || n >= slides.length) return;
+  slides[i].classList.remove('active');
+  dots.children[i].classList.remove('active');
+  i = n;
+  slides[i].classList.add('active');
+  dots.children[i].classList.add('active');
+  document.getElementById('counter').textContent = (i + 1) + ' / ' + slides.length;
+}
+
+document.getElementById('prev').onclick = () => go(i - 1);
+document.getElementById('next').onclick = () => go(i + 1);
+document.addEventListener('keydown', e => {
+  if(e.key === 'ArrowRight' || e.key === ' ') go(i + 1);
+  if(e.key === 'ArrowLeft') go(i - 1);
+});
+go(0);
+</script>
+
+</body>
+</html>
